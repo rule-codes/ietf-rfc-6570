@@ -21,10 +21,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/dictionary-ordered",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/ascii",
             branch: "main"
         ),
@@ -50,7 +46,7 @@ let package = Package(
                 .product(name: "Dictionary", package: "dictionary"),
                 .product(
                     name: "Dictionary Ordered",
-                    package: "dictionary-ordered"
+                    package: "dictionary"
                 ),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
                 .product(
