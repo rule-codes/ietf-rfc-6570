@@ -12,7 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 6570", targets: ["RFC 6570"])
+        .library(name: "IETF RFC 6570", targets: ["IETF RFC 6570"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -40,7 +40,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 6570",
+            name: "IETF RFC 6570",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Dictionary", package: "dictionary"),
@@ -62,9 +62,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "RFC 6570 Tests",
+            name: "IETF RFC 6570 Tests",
             dependencies: [
-                .target(name: "RFC 6570")
+                .target(name: "IETF RFC 6570")
             ]
         ),
     ],

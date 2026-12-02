@@ -1,6 +1,6 @@
 import Testing
 
-@testable import RFC_6570
+@testable import IETF_RFC_6570
 
 enum `FinalValidation Tests` {}
 
