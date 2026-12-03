@@ -1,6 +1,6 @@
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Hash_Indexed_Primitive
-import Ownership_Shared_Primitive
+import Buffer_Shared
 
 extension IETF.RFC.`6570` {
 
