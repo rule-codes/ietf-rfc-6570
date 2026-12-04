@@ -94,9 +94,7 @@ extension IETF.RFC.`6570`.Template {
         if name.hasSuffix("*") {
             modifier = .explode
             name.removeLast()
-        }
-
-        else if let colonIndex = name.firstIndex(of: ":") {
+        } else if let colonIndex = name.firstIndex(of: ":") {
             let prefixString = name[name.index(after: colonIndex)...]
 
             guard prefixString.count >= 1 && prefixString.count <= 4,
