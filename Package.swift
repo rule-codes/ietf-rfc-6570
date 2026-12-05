@@ -42,7 +42,7 @@ let package = Package(
                 .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "ASCII", package: "ascii"),
-                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
         .testTarget(
