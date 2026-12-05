@@ -28,7 +28,7 @@ let package = Package(
             url: "https://github.com/rule-codes/hash-table",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Shared"]),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Sharing"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
     ],
     targets: [
@@ -38,9 +38,9 @@ let package = Package(
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Dictionary", package: "dictionary"),
                 .product(name: "Dictionary Ordered", package: "dictionary"),
-                .product(name: "Hash Indexed Primitive", package: "hash-table"),
+                .product(name: "Hash Table Indexed", package: "hash-table"),
                 .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
             ]
