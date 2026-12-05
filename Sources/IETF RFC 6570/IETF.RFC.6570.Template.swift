@@ -1,6 +1,6 @@
 import Buffer_Linear
-import Hash_Table_Indexed
 import Buffer_Sharing
+import Hash_Table_Indexed
 public import RFC_3986
 
 extension IETF.RFC.`6570` {
