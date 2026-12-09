@@ -1,6 +1,6 @@
 # ietf-rfc-6570
 
-Use this package when you build URIs from URI templates such as `/users/{id}{?page,sort}`, as found in API descriptions and link relations. Parse the template once with `IETF.RFC.`6570`.Template`, then fill it with `IETF.RFC.`6570`.Template.expand(variables:)`, giving each variable as an `IETF.RFC.`6570`.Variable`, or with `IETF.RFC.`6570`.Template.expand(_:)` when every value is a string. Expansion gives an `IETF.RFC.`3986`.URI` from swift-rfc-3986. The package only expands templates. It does not match a URI against a template to recover the variables.
+Use this package when you build URIs from URI templates such as `/users/{id}{?page,sort}`, as found in API descriptions and link relations. Parse the template once with `IETF.RFC.`6570`.Template`, then fill it with `IETF.RFC.`6570`.Template.expand(variables:)`, giving each variable as an `IETF.RFC.`6570`.Variable`, or with `IETF.RFC.`6570`.Template.expand(_:)` when every value is a string. Expansion gives an `IETF.RFC.`3986`.URI` from ietf-rfc-3986. The package only expands templates. It does not match a URI against a template to recover the variables.
 
 ## Laws
 
