@@ -26,7 +26,7 @@ extension IETF.RFC.`6570`.Variable {
 
     public init(dictionary: [String: String]) {
 
-        var ordered = Dictionary<String, String>.Ordered.Shared()
+        var ordered: Dictionary<String, String>.Ordered.Shared = .init()
         for (key, value) in dictionary.sorted(by: { $0.key < $1.key }) {
             ordered.insert(key: key, value: value)
         }
@@ -53,7 +53,7 @@ extension IETF.RFC.`6570`.Variable: ExpressibleByArrayLiteral {
 extension IETF.RFC.`6570`.Variable: ExpressibleByDictionaryLiteral {
     public init(dictionaryLiteral elements: (String, String)...) {
 
-        var ordered = Dictionary<String, String>.Ordered.Shared()
+        var ordered: Dictionary<String, String>.Ordered.Shared = .init()
         for (key, value) in elements {
             ordered.insert(key: key, value: value)
         }
