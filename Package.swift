@@ -12,7 +12,11 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "IETF RFC 6570", targets: ["IETF RFC 6570"])
+        .library(name: "IETF RFC 6570", targets: ["IETF RFC 6570"]),
+        .library(
+            name: "IETF RFC 6570 Standard Library Integration",
+            targets: ["IETF RFC 6570 Standard Library Integration"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -43,6 +47,19 @@ let package = Package(
                 .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .target(
+            name: "IETF RFC 6570 Standard Library Integration",
+            dependencies: [
+                .target(name: "IETF RFC 6570")
+            ]
+        ),
+        .testTarget(
+            name: "IETF RFC 6570 Standard Library Integration Tests",
+            dependencies: [
+                .target(name: "IETF RFC 6570"),
+                .target(name: "IETF RFC 6570 Standard Library Integration"),
             ]
         ),
         .testTarget(
