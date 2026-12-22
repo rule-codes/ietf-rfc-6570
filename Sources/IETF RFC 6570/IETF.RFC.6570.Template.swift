@@ -15,22 +15,11 @@ extension IETF.RFC.`6570` {
             self.value = value
             self.components = try Self.parse(value)
         }
-
-        internal init(unchecked value: String, components: [Component]) {
-            self.value = value
-            self.components = components
-        }
     }
 }
 
 extension IETF.RFC.`6570`.Template: CustomStringConvertible {
     public var description: String { value }
-}
-
-extension IETF.RFC.`6570`.Template: CustomDebugStringConvertible {
-    public var debugDescription: String {
-        "RFC 6570.Template(\(value))"
-    }
 }
 
 extension IETF.RFC.`6570`.Template: RawRepresentable {
@@ -42,12 +31,6 @@ extension IETF.RFC.`6570`.Template: RawRepresentable {
         } catch {
             return nil
         }
-    }
-}
-
-extension IETF.RFC.`6570`.Template: Comparable {
-    public static func < (lhs: Self, rhs: Self) -> Bool {
-        lhs.value < rhs.value
     }
 }
 

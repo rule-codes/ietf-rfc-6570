@@ -62,34 +62,6 @@ extension IETF.RFC.`6570`.Variable: ExpressibleByDictionaryLiteral {
 }
 
 extension IETF.RFC.`6570`.Variable {
-
-    public var stringValue: String? {
-        switch self {
-        case .string(let s): return s
-        default: return nil
-        }
-    }
-
-    public var listValue: [String]? {
-        switch self {
-        case .list(let l): return l
-        default: return nil
-        }
-    }
-
-    public var dictionaryValue: [String: String]? {
-        switch self {
-        case .dictionary(let d):
-            var result: [String: String] = [:]
-            d.forEach { key, value in result[key] = value }
-            return result
-
-        default: return nil
-        }
-    }
-}
-
-extension IETF.RFC.`6570`.Variable {
     public static func == (lhs: IETF.RFC.`6570`.Variable, rhs: IETF.RFC.`6570`.Variable) -> Bool {
         switch (lhs, rhs) {
         case (.string(let l), .string(let r)):

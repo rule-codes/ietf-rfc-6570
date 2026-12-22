@@ -58,17 +58,4 @@ extension IETF.RFC.`6570`.Operator {
         case .reserved, .fragment: return true
         }
     }
-
-    public var includesEmptyValues: Bool {
-        switch self {
-        case .query, .continuation:
-            return true
-
-        case .parameter:
-            return false
-
-        default:
-            return true
-        }
-    }
 }
