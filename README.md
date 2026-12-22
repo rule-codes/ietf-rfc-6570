@@ -1,14 +1,37 @@
 # ietf-rfc-6570
 
-Use this package when you build URIs from URI templates such as `/users/{id}{?page,sort}`, as found in API descriptions and link relations. Parse the template once with `IETF.RFC.`6570`.Template`, then fill it with `IETF.RFC.`6570`.Template.expand(variables:)`, giving each variable as an `IETF.RFC.`6570`.Variable`, or with `IETF.RFC.`6570`.Template.expand(_:)` when every value is a string. Expansion gives an `IETF.RFC.`3986`.URI` from ietf-rfc-3986. The package only expands templates. It does not match a URI against a template to recover the variables.
+Use this package when you build URIs from URI templates such as /users/{id}{?page,sort}, as found in API descriptions and link relations.
 
-## Laws
+Class: standard.
 
-- A template is checked when it is created, and expanding it never fails. The result is not checked as a URI.
-- Creating a template fails on an unclosed `{`, a stray `}`, an empty expression, a variable name with characters other than ASCII letters, digits, `_`, `.` and `%`, a prefix length outside 1 to 9999, and a variable with both a prefix and `*`.
-- Variable names are case-sensitive.
-- A variable that is missing, or is an empty list or empty dictionary, is undefined and leaves no trace, not even the operator's leading character. An empty string is defined: `{?var}` gives `?var=` and `{;var}` gives `;var`.
-- Values are percent-encoded as UTF-8 with uppercase hex. Only unreserved characters pass through, except with `+` and `#`, which also let reserved characters through. A `%` in a value is always written as `%25`, so a value that is already percent-encoded is encoded again.
-- A prefix such as `{var:3}` keeps the first characters of a string before encoding, counted as Swift characters, not bytes. It has no effect on lists or dictionaries.
-- Dictionary values expand in the order of their pairs. A dictionary literal keeps the order it is written in. `IETF.RFC.`6570`.Variable.init(dictionary:)` sorts the pairs by key, because a Swift dictionary has no order.
-- A template encodes as its text and decodes by parsing it, so text that isn't a valid template fails to decode.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-6570", branch: "main")`
+- `.product(name: "IETF RFC 6570", package: "ietf-rfc-6570")`
+- `.product(name: "IETF RFC 6570 Standard Library Integration", package: "ietf-rfc-6570")`
+
+## Products
+
+- `IETF RFC 6570` (library)
+- `IETF RFC 6570 Standard Library Integration` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### IETF_RFC_6570
+
+- `IETF.RFC.6570` (enum)
+- `IETF.RFC.6570.Error` (enum)
+- `IETF.RFC.6570.Modifier` (enum)
+- `IETF.RFC.6570.Operator` (enum)
+- `IETF.RFC.6570.Template` (struct)
+- `IETF.RFC.6570.Variable` (enum)
