@@ -42,7 +42,7 @@ extension IETF.RFC.`6570`.Template {
         for component in components {
             switch component {
             case .literal(let literal):
-                result += literal
+                result += Self.percentEncode(literal, allowReserved: true)
 
             case .expression(let expression):
                 let expanded = expandExpression(expression, variables: variables)
@@ -118,7 +118,7 @@ extension IETF.RFC.`6570`.Template {
             value = String(decoding: value.utf8[..<end], as: UTF8.self)
         }
 
-        let encoded = percentEncode(value, allowReserved: op.allowReserved)
+        let encoded = Self.percentEncode(value, allowReserved: op.allowReserved)
 
         guard op.named else {
 
@@ -144,7 +144,7 @@ extension IETF.RFC.`6570`.Template {
     ) -> String {
         guard !list.isEmpty else { return "" }
 
-        let encoded = list.map { percentEncode($0, allowReserved: op.allowReserved) }
+        let encoded = list.map { Self.percentEncode($0, allowReserved: op.allowReserved) }
 
         guard case .explode = varspec.modifier else {
 
@@ -178,8 +178,8 @@ extension IETF.RFC.`6570`.Template {
             var parts: [String] = []
             parts.reserveCapacity(entries.count * 2)
             for (key, value) in entries {
-                parts.append(percentEncode(key, allowReserved: op.allowReserved))
-                parts.append(percentEncode(value, allowReserved: op.allowReserved))
+                parts.append(Self.percentEncode(key, allowReserved: op.allowReserved))
+                parts.append(Self.percentEncode(value, allowReserved: op.allowReserved))
             }
             let joined = parts.joined(separator: ",")
 
@@ -192,14 +192,14 @@ extension IETF.RFC.`6570`.Template {
         var pairs: [String] = []
         pairs.reserveCapacity(entries.count)
         for (key, value) in entries {
-            let encodedKey = percentEncode(key, allowReserved: op.allowReserved)
-            let encodedValue = percentEncode(value, allowReserved: op.allowReserved)
+            let encodedKey = Self.percentEncode(key, allowReserved: op.allowReserved)
+            let encodedValue = Self.percentEncode(value, allowReserved: op.allowReserved)
             pairs.append("\(encodedKey)=\(encodedValue)")
         }
         return pairs.joined(separator: op.separator)
     }
 
-    private func percentEncode(_ string: String, allowReserved: Bool) -> String {
+    static func percentEncode(_ string: String, allowReserved: Bool) -> String {
         guard allowReserved else {
             return String(
                 decoding: IETF.RFC.`3986`.percentEncode(string.utf8, allowing: .unreserved),

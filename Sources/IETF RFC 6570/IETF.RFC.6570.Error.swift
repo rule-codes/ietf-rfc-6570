@@ -11,8 +11,6 @@ extension IETF.RFC.`6570` {
         case invalidModifier(String)
 
         case expansionFailed(String)
-
-        case matchingFailed(String)
     }
 }
 
@@ -33,9 +31,6 @@ extension IETF.RFC.`6570`.Error {
 
         case .expansionFailed(let msg):
             return "Template expansion failed: " + msg
-
-        case .matchingFailed(let msg):
-            return "Template matching failed: " + msg
         }
     }
 }
