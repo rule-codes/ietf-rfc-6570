@@ -34,4 +34,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.6570.Modifier` (enum)
 - `IETF.RFC.6570.Operator` (enum)
 - `IETF.RFC.6570.Template` (struct)
+- `IETF.RFC.6570.Template.Matcher` (struct)
+- `IETF.RFC.6570.Template.Matcher.Error` (enum)
 - `IETF.RFC.6570.Variable` (enum)
