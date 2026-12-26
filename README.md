@@ -58,4 +58,3 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 - The grammar rules that section 1.5 takes from other documents: other packages', [ietf-rfc-5234](https://github.com/rule-codes/ietf-rfc-5234), [ietf-rfc-3986](https://github.com/rule-codes/ietf-rfc-3986) and [ietf-rfc-3987](https://github.com/rule-codes/ietf-rfc-3987).
 - The overview, the design notes, the advice on Unicode normalization and security, and the hints of appendix A (sections 1.1, 1.3, 1.4, 1.6 and 4): they ask nothing that code can carry out.
-- Not done yet: some templates that the grammar does not allow are accepted, and an error does not always say where the template is wrong (sections 2.1, 2.3, 2.4.1 and 3), [rule-codes/Issues#345](https://github.com/rule-codes/Issues/issues/345).

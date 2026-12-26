@@ -32,6 +32,26 @@
       "tests": ["List with explode modifier", "List with query and explode", "Dictionary with query and explode", "Dictionary with single pair"]
     },
     {
+      "clauses": ["section 2.1", "rule literals"],
+      "code": ["IETF.RFC.6570.Template.init"],
+      "tests": ["a template outside the grammar is refused at the place where it is wrong", "a template of the grammar is accepted"]
+    },
+    {
+      "clauses": ["section 2.3", "rule varname", "rule varchar"],
+      "code": ["IETF.RFC.6570.Template.init"],
+      "tests": ["a template outside the grammar is refused at the place where it is wrong", "a template of the grammar is accepted"]
+    },
+    {
+      "clauses": ["section 2.4.1", "rule max-length"],
+      "code": ["IETF.RFC.6570.Template.init", "IETF.RFC.6570.Modifier"],
+      "tests": ["a template outside the grammar is refused at the place where it is wrong", "a template of the grammar is accepted", "Prefix modifier"]
+    },
+    {
+      "clauses": ["section 3"],
+      "code": ["IETF.RFC.6570.Template.Diagnosis", "IETF.RFC.6570.Error"],
+      "tests": ["a template outside the grammar is refused at the place where it is wrong", "an error outside an expression leaves the remainder unexpanded", "an error in an expression leaves it unexpanded and goes on"]
+    },
+    {
       "clauses": ["section 3.1"],
       "code": ["IETF.RFC.6570.Template.expand"],
       "tests": ["a literal is written in the percent-encoding that a URI allows", "Literal text between expressions"]
@@ -102,11 +122,6 @@
       "clauses": ["section 1.6"],
       "reason": "advice",
       "why": "It asks the one who gives a value to normalise it before expansion; that a prefix counts code points is section 2.4.1."
-    },
-    {
-      "clauses": ["section 2.1", "section 2.3", "section 2.4.1", "section 3", "rule literals", "rule varname", "rule varchar", "rule max-length"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#345"
     },
     {
       "clauses": ["section 4"],

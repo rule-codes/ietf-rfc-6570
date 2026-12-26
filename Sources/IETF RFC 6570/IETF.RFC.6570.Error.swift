@@ -1,36 +1,22 @@
+public import Index
+
 extension IETF.RFC.`6570` {
 
-    public enum Error: Swift::Error, Hashable, Sendable, CustomStringConvertible {
+    public struct Error: Swift::Error, Hashable, Sendable {
 
-        case invalidTemplate(String)
+        public let reason: Reason
 
-        case invalidExpression(String)
+        public let offset: Index<UInt8>
 
-        case invalidVariableName(String)
-
-        case invalidModifier(String)
-
-        case expansionFailed(String)
+        public init(_ reason: Reason, at offset: Index<UInt8>) {
+            self.reason = reason
+            self.offset = offset
+        }
     }
 }
 
-extension IETF.RFC.`6570`.Error {
+extension IETF.RFC.`6570`.Error: CustomStringConvertible {
     public var description: String {
-        switch self {
-        case .invalidTemplate(let msg):
-            return "Invalid URI template: " + msg
-
-        case .invalidExpression(let msg):
-            return "Invalid expression: " + msg
-
-        case .invalidVariableName(let msg):
-            return "Invalid variable name: " + msg
-
-        case .invalidModifier(let msg):
-            return "Invalid modifier: " + msg
-
-        case .expansionFailed(let msg):
-            return "Template expansion failed: " + msg
-        }
+        "Invalid URI template at offset \(offset): \(reason)"
     }
 }

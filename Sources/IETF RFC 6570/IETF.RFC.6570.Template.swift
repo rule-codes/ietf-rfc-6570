@@ -15,6 +15,11 @@ extension IETF.RFC.`6570` {
             self.value = value
             self.components = try Self.parse(value)
         }
+
+        internal init(value: String, components: [Component]) {
+            self.value = value
+            self.components = components
+        }
     }
 }
 

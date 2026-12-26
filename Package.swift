@@ -20,6 +20,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
+        .package(url: "https://github.com/rule-codes/index", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/dictionary",
             branch: "main"
@@ -34,12 +35,14 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Sharing"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3987", branch: "main"),
     ],
     targets: [
         .target(
             name: "IETF RFC 6570",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
+                .product(name: "Index", package: "index"),
                 .product(name: "Dictionary", package: "dictionary"),
                 .product(name: "Dictionary Ordered", package: "dictionary"),
                 .product(name: "Hash Table Indexed", package: "hash-table"),
@@ -47,6 +50,7 @@ let package = Package(
                 .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3987", package: "ietf-rfc-3987"),
             ]
         ),
         .target(
