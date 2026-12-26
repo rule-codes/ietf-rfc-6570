@@ -1,0 +1,122 @@
+{
+  "document": "RFC 6570",
+  "shown": [
+    {
+      "clauses": ["section 1.2"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["RFC 6570 Section 3.2.2 - Simple String Expansion", "RFC 6570 Section 3.2.3 - Reserved Expansion", "RFC 6570 Section 3.2.4 - Fragment Expansion", "RFC 6570 Section 3.2.5 - Label Expansion", "RFC 6570 Section 3.2.6 - Path Segment Expansion", "RFC 6570 Section 3.2.7 - Path-Style Parameter Expansion", "RFC 6570 Section 3.2.8 - Form-Style Query Expansion", "RFC 6570 Section 3.2.9 - Form-Style Query Continuation"]
+    },
+    {
+      "clauses": ["section 2", "rule URI-Template"],
+      "code": ["IETF.RFC.6570.Template.init"],
+      "tests": ["Parse template with literals and expressions", "Adjacent expressions", "Unclosed brace throws error", "Unexpected closing brace throws error"]
+    },
+    {
+      "clauses": ["section 2.2", "rule expression", "rule operator", "rule op-level2", "rule op-level3", "rule op-reserve"],
+      "code": ["IETF.RFC.6570.Template.init", "IETF.RFC.6570.Operator"],
+      "tests": ["All operators have correct prefixes", "All operators have correct separators", "RFC 6570 Edge Cases and Compliance Tests/Unit/Empty expression throws error", "An operator reserved for extensions is refused"]
+    },
+    {
+      "clauses": ["rule variable-list", "rule varspec"],
+      "code": ["IETF.RFC.6570.Template.init", "IETF.RFC.6570.Template.expand"],
+      "tests": ["Multiple variables in one expression", "Cannot combine prefix and explode modifiers"]
+    },
+    {
+      "clauses": ["section 2.4", "rule modifier-level4", "rule prefix", "rule explode"],
+      "code": ["IETF.RFC.6570.Template.init", "IETF.RFC.6570.Modifier"],
+      "tests": ["Prefix modifier", "List with explode modifier", "Cannot combine prefix and explode modifiers"]
+    },
+    {
+      "clauses": ["section 2.4.2"],
+      "code": ["IETF.RFC.6570.Template.expand", "IETF.RFC.6570.Variable"],
+      "tests": ["List with explode modifier", "List with query and explode", "Dictionary with query and explode", "Dictionary with single pair"]
+    },
+    {
+      "clauses": ["section 3.1"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["a literal is written in the percent-encoding that a URI allows", "Literal text between expressions"]
+    },
+    {
+      "clauses": ["section 3.2"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["Multiple expressions with different operators", "Multiple variables in one expression"]
+    },
+    {
+      "clauses": ["section 3.2.1"],
+      "code": ["IETF.RFC.6570.Template.expand", "IETF.RFC.6570.Variable"],
+      "tests": ["Missing variable is undefined", "Empty list is undefined", "Empty dictionary is undefined", "RFC 6570 Edge Cases and Compliance Tests/Unit/Empty string is defined per RFC 6570", "Multiple uses of same variable", "Unreserved characters pass through unencoded"]
+    },
+    {
+      "clauses": ["section 3.2.2"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["RFC 6570 Section 3.2.2 - Simple String Expansion"]
+    },
+    {
+      "clauses": ["section 3.2.3"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["RFC 6570 Section 3.2.3 - Reserved Expansion"]
+    },
+    {
+      "clauses": ["section 3.2.4"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["RFC 6570 Section 3.2.4 - Fragment Expansion"]
+    },
+    {
+      "clauses": ["section 3.2.5"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["RFC 6570 Section 3.2.5 - Label Expansion"]
+    },
+    {
+      "clauses": ["section 3.2.6"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["RFC 6570 Section 3.2.6 - Path Segment Expansion"]
+    },
+    {
+      "clauses": ["section 3.2.7"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["RFC 6570 Section 3.2.7 - Path-Style Parameter Expansion"]
+    },
+    {
+      "clauses": ["section 3.2.8"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["RFC 6570 Section 3.2.8 - Form-Style Query Expansion"]
+    },
+    {
+      "clauses": ["section 3.2.9"],
+      "code": ["IETF.RFC.6570.Template.expand"],
+      "tests": ["RFC 6570 Section 3.2.9 - Form-Style Query Continuation"]
+    }
+  ],
+  "left out": [
+    {
+      "clauses": ["section 1.1", "section 1.3", "section 1.4"],
+      "reason": "advice",
+      "why": "They say what templates are for, how they were designed and where they fall short, and ask nothing of a program."
+    },
+    {
+      "clauses": ["section 1.5", "rule ALPHA", "rule DIGIT", "rule HEXDIG", "rule pct-encoded", "rule unreserved", "rule reserved", "rule gen-delims", "rule sub-delims", "rule ucschar", "rule iprivate"],
+      "reason": "another package",
+      "package": "rule-codes/ietf-rfc-5234, rule-codes/ietf-rfc-3986 and rule-codes/ietf-rfc-3987, from which the section takes these rules"
+    },
+    {
+      "clauses": ["section 1.6"],
+      "reason": "advice",
+      "why": "It asks the one who gives a value to normalise it before expansion; that a prefix counts code points is section 2.4.1."
+    },
+    {
+      "clauses": ["section 2.1", "section 2.3", "section 2.4.1", "section 3", "rule literals", "rule varname", "rule varchar", "rule max-length"],
+      "reason": "not done yet",
+      "issue": "rule-codes/Issues#345"
+    },
+    {
+      "clauses": ["section 4"],
+      "reason": "advice",
+      "why": "It warns those who write templates and choose values, and names no check for the expansion."
+    },
+    {
+      "clauses": ["section A"],
+      "reason": "advice",
+      "why": "It holds hints for an implementation and says itself that it is not normative."
+    }
+  ]
+}

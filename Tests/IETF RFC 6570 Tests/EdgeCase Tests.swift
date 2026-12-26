@@ -145,6 +145,13 @@ extension `EdgeCase Tests`.`RFC 6570 Edge Cases and Compliance Tests`.Unit {
         }
     }
 
+    @Test(arguments: ["{=var}", "{,var}", "{!var}", "{@var}", "{|var}"])
+    func `An operator reserved for extensions is refused`(template: String) {
+        #expect(throws: IETF.RFC.`6570`.Error.self) {
+            try IETF.RFC.`6570`.Template(template)
+        }
+    }
+
     @Test
     func `Variable name with underscore is valid`() throws {
         let template = try IETF.RFC.`6570`.Template("{var_name}")

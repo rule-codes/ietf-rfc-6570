@@ -12,6 +12,22 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "IETF RFC 6570", package: "ietf-rfc-6570")`
 - `.product(name: "IETF RFC 6570 Standard Library Integration", package: "ietf-rfc-6570")`
 
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
+
+`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
+
 ## Products
 
 - `IETF RFC 6570` (library)
@@ -37,3 +53,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.6570.Template.Matcher` (struct)
 - `IETF.RFC.6570.Template.Matcher.Error` (enum)
 - `IETF.RFC.6570.Variable` (enum)
+
+## Left out
+
+- The grammar rules that section 1.5 takes from other documents: other packages', [ietf-rfc-5234](https://github.com/rule-codes/ietf-rfc-5234), [ietf-rfc-3986](https://github.com/rule-codes/ietf-rfc-3986) and [ietf-rfc-3987](https://github.com/rule-codes/ietf-rfc-3987).
+- The overview, the design notes, the advice on Unicode normalization and security, and the hints of appendix A (sections 1.1, 1.3, 1.4, 1.6 and 4): they ask nothing that code can carry out.
+- Not done yet: some templates that the grammar does not allow are accepted, and an error does not always say where the template is wrong (sections 2.1, 2.3, 2.4.1 and 3), [rule-codes/Issues#345](https://github.com/rule-codes/Issues/issues/345).
