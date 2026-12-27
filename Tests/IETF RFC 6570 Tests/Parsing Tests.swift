@@ -63,6 +63,16 @@ struct `Parsing Tests` {
             ]
         )
     }
+
+    @Test(arguments: ["{keys:1}", "{+keys:1}", "{x,list:2}"])
+    func `a prefix on a list or an associative array leaves the expression unexpanded`(expression: String) {
+        let diagnosis = Template.Diagnosis(
+            expanding: "/\(expression)/{x:1}",
+            variables: ["x": "12", "list": ["a"], "keys": ["a": "b"]]
+        )
+        #expect(diagnosis.text == "/\(expression)/1")
+        #expect(diagnosis.errors == [.init(.prefixOnComposite, at: 1)])
+    }
 }
 
 extension `Parsing Tests` {

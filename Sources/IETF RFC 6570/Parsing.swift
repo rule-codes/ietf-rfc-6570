@@ -9,7 +9,7 @@ extension IETF.RFC.`6570`.Template {
         var components: [Component] = []
         try scan(template) { segment throws(IETF.RFC.`6570`.Error) in
             switch segment {
-            case .component(let component):
+            case .component(let component, _):
                 components.append(component)
 
             case .unexpanded(_, let error):
@@ -34,7 +34,7 @@ extension IETF.RFC.`6570`.Template {
             }
             let text = literal.dropLast(rest.count)
             if !text.isEmpty {
-                try visit(.component(.literal(String(Substring(text)))))
+                try visit(.component(.literal(String(Substring(text))), Substring(text)))
             }
             if let invalid {
                 try visit(.unexpanded(Substring(rest), invalid))
@@ -51,11 +51,12 @@ extension IETF.RFC.`6570`.Template {
             }
             rest = closing.dropFirst()
 
+            let source = Substring(expression.dropLast(rest.count))
             let segment: Segment
             do throws(IETF.RFC.`6570`.Error) {
-                segment = .component(.expression(try parseExpression(expression.dropFirst(), of: template)))
+                segment = .component(.expression(try parseExpression(expression.dropFirst(), of: template)), source)
             } catch {
-                segment = .unexpanded(Substring(expression.dropLast(rest.count)), error)
+                segment = .unexpanded(source, error)
             }
             try visit(segment)
         }

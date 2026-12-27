@@ -19,6 +19,8 @@ extension IETF.RFC.`6570`.Error {
         case prefixLength
 
         case afterModifier
+
+        case prefixOnComposite
     }
 }
 
@@ -51,6 +53,9 @@ extension IETF.RFC.`6570`.Error.Reason: CustomStringConvertible {
 
         case .afterModifier:
             return "a character after a modifier"
+
+        case .prefixOnComposite:
+            return "a prefix length on a list or an associative array"
         }
     }
 }

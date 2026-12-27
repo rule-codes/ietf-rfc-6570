@@ -36,6 +36,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Sharing"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3987", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
     ],
     targets: [
         .target(
@@ -69,7 +71,10 @@ let package = Package(
         .testTarget(
             name: "IETF RFC 6570 Tests",
             dependencies: [
-                .target(name: "IETF RFC 6570")
+                .target(name: "IETF RFC 6570"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
     ],
