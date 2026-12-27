@@ -95,13 +95,9 @@ extension IETF.RFC.`6570`.Template {
             return expandString(str, varspec: varspec, operator: op)
 
         case .list(let list):
-
-            guard !list.isEmpty else { return "" }
             return expandList(list, varspec: varspec, operator: op)
 
         case .dictionary(let dict):
-
-            guard !dict.isEmpty else { return "" }
             return expandDictionary(dict, varspec: varspec, operator: op)
         }
     }
@@ -114,13 +110,14 @@ extension IETF.RFC.`6570`.Template {
         var value = string
 
         if case .prefix(let length) = varspec.modifier {
-            var scalars = 0
-            let end =
-                value.utf8.indices.first { index in
-                    if value.utf8[index] & 0xC0 != 0x80 { scalars += 1 }
-                    return scalars > length
-                } ?? value.utf8.endIndex
-            value = String(decoding: value.utf8[..<end], as: UTF8.self)
+            var remaining = length
+            let prefix = value.utf8.prefix { byte in
+                guard byte & 0xC0 != 0x80 else { return true }
+                guard remaining > 0 else { return false }
+                remaining -= 1
+                return true
+            }
+            value = String(Substring(prefix))
         }
 
         let encoded = Self.percentEncode(value, allowReserved: op.allowReserved)
@@ -147,8 +144,6 @@ extension IETF.RFC.`6570`.Template {
         varspec: VarSpec,
         operator op: IETF.RFC.`6570`.Operator
     ) -> String {
-        guard !list.isEmpty else { return "" }
-
         let encoded = list.map { Self.percentEncode($0, allowReserved: op.allowReserved) }
 
         guard case .explode = varspec.modifier else {
@@ -173,8 +168,6 @@ extension IETF.RFC.`6570`.Template {
         varspec: VarSpec,
         operator op: IETF.RFC.`6570`.Operator
     ) -> String {
-        guard !dict.isEmpty else { return "" }
-
         var entries: [(key: String, value: String)] = []
         dict.forEach { key, value in entries.append((key: key, value: value)) }
 
@@ -212,22 +205,21 @@ extension IETF.RFC.`6570`.Template {
             )
         }
         let allowed = IETF.RFC.`3986`.ByteSet.unreserved.union(.reserved)
-        let bytes = Array(string.utf8)
         var result: [UInt8] = []
-        result.reserveCapacity(bytes.count * 3)
-        var index = 0
-        while index < bytes.count {
-            let byte = bytes[index]
-            if byte == UInt8(ascii: "%"),
-                index + 2 < bytes.count,
-                IETF.RFC.`3986`.Grammar.isHexDigit(bytes[index + 1]),
-                IETF.RFC.`3986`.Grammar.isHexDigit(bytes[index + 2])
-            {
-                result.append(contentsOf: bytes[index...(index + 2)])
-                index += 3
+        result.reserveCapacity(string.utf8.count * 3)
+        var rest = ArraySlice(string.utf8)
+        while !rest.isEmpty {
+            let plain = rest.prefix { $0 != UInt8(ascii: "%") }
+            IETF.RFC.`3986`.percentEncode(plain, into: &result, allowing: allowed)
+            rest = rest.dropFirst(plain.count)
+
+            let digits = rest.dropFirst().prefix(2)
+            if digits.count == 2, digits.allSatisfy(IETF.RFC.`3986`.Grammar.isHexDigit) {
+                result.append(contentsOf: rest.prefix(3))
+                rest = rest.dropFirst(3)
             } else {
-                IETF.RFC.`3986`.percentEncode(CollectionOfOne(byte), into: &result, allowing: allowed)
-                index += 1
+                IETF.RFC.`3986`.percentEncode(rest.prefix(1), into: &result, allowing: allowed)
+                rest = rest.dropFirst()
             }
         }
         return String(decoding: result, as: UTF8.self)

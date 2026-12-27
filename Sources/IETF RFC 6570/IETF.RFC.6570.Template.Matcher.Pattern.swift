@@ -5,7 +5,6 @@ extension IETF.RFC.`6570`.Template.Matcher {
     struct Pattern: Sendable {
         private(set) var variables: [Variable] = []
         private var positions: [Position] = [Position(bytes: .init(ascii: ""), role: .text)]
-        private var next: [[Int]] = [[]]
         private var final: Set<Int> = []
 
         init(_ components: [IETF.RFC.`6570`.Template.Component]) {
@@ -29,12 +28,17 @@ extension IETF.RFC.`6570`.Template.Matcher.Pattern {
     private mutating func position(_ bytes: IETF.RFC.`3986`.ByteSet, _ role: Position.Role) -> Int {
         let index = positions.count
         positions.append(Position(bytes: bytes, role: role))
-        next.append([])
         return index
     }
 
+    private func position(at index: Int) -> Position { positions[index] }
+
+    private mutating func link(_ ones: [Int], to others: [Int]) {
+        for one in ones { positions[one].next += others }
+    }
+
     private mutating func append(_ fragment: Fragment, to whole: inout Fragment) {
-        for position in whole.last { next[position] += fragment.first }
+        link(whole.last, to: fragment.first)
         if whole.isOptional { whole.first += fragment.first }
         whole.last = fragment.last + (fragment.isOptional ? whole.last : [])
         whole.isOptional = whole.isOptional && fragment.isOptional
@@ -49,24 +53,24 @@ extension IETF.RFC.`6570`.Template.Matcher.Pattern {
         return whole
     }
 
-    private mutating func value(of variable: Int) -> Fragment {
+    private mutating func value(of variable: Int, allowReserved: Bool) -> Fragment {
         let unreserved = IETF.RFC.`3986`.ByteSet.unreserved
         let hexadecimal = IETF.RFC.`3986`.ByteSet(ascii: "0123456789ABCDEFabcdef")
-        let plain = position(
-            variables[variable].allowReserved ? unreserved.union(.reserved) : unreserved,
-            .value(variable)
-        )
+        let plain = position(allowReserved ? unreserved.union(.reserved) : unreserved, .value(variable))
         let percent = position(.init(ascii: "%"), .value(variable))
         let high = position(hexadecimal, .value(variable))
         let low = position(hexadecimal, .value(variable))
-        next[plain] = [plain, percent]
-        next[percent] = [high]
-        next[high] = [low]
-        next[low] = [plain, percent]
+        link([plain, low], to: [plain, percent])
+        link([percent], to: [high])
+        link([high], to: [low])
         return Fragment(first: [plain, percent], last: [plain, low], isOptional: true)
     }
 
     private mutating func expression(_ expression: IETF.RFC.`6570`.Template.Expression) -> Fragment {
+        expression.op.named ? named(expression) : unnamed(expression)
+    }
+
+    private mutating func unnamed(_ expression: IETF.RFC.`6570`.Template.Expression) -> Fragment {
         let op = expression.op
         let start = variables.count
         for varspec in expression.varspecs {
@@ -78,35 +82,34 @@ extension IETF.RFC.`6570`.Template.Matcher.Pattern {
                 )
             )
         }
-        return op.named
-            ? named(op, start..<variables.count)
-            : unnamed(op, start..<variables.count)
-    }
+        let range = variables.indices.dropFirst(start)
 
-    private mutating func unnamed(_ op: IETF.RFC.`6570`.Operator, _ range: Range<Int>) -> Fragment {
         var whole = text(op.prefix, role: .opening(range))
         for variable in range {
             if variable > range.lowerBound {
                 append(text(op.separator, role: .opening(range)), to: &whole)
             }
-            append(value(of: variable), to: &whole)
+            append(value(of: variable, allowReserved: op.allowReserved), to: &whole)
         }
         whole.isOptional = true
         return whole
     }
 
-    private mutating func named(_ op: IETF.RFC.`6570`.Operator, _ range: Range<Int>) -> Fragment {
+    private mutating func named(_ expression: IETF.RFC.`6570`.Template.Expression) -> Fragment {
+        let op = expression.op
         var whole = Fragment(first: [], last: [], isOptional: true)
-        for variable in range {
-            let opening = Position.Role.opening(variable..<(variable + 1))
+        for varspec in expression.varspecs {
+            let variable = variables.count
+            variables.append(.init(name: varspec.name, allowReserved: op.allowReserved, isBare: false))
+            let opening = Position.Role.opening(variables.indices.dropFirst(variable))
             let leading = text(op.prefix, role: opening)
             let following = text(op.separator, role: opening)
-            for position in whole.last { next[position] += following.first }
+            link(whole.last, to: following.first)
 
             var pair = Fragment(first: leading.first, last: leading.last + following.last, isOptional: false)
-            append(text(variables[variable].name), to: &pair)
+            append(text(varspec.name), to: &pair)
             var assignment = text("=")
-            var value = value(of: variable)
+            var value = value(of: variable, allowReserved: op.allowReserved)
             value.isOptional = op != .parameter
             append(value, to: &assignment)
             assignment.isOptional = op == .parameter
@@ -134,18 +137,20 @@ extension IETF.RFC.`6570`.Template.Matcher.Pattern {
             }
         }
 
-        for successors in next { visit(successors, successors) }
+        for position in positions { visit(position.next, position.next) }
         while let pair = open.popLast() {
             if final.contains(pair.low), final.contains(pair.high) { return true }
-            if !Set(next[pair.low]).isDisjoint(with: next[pair.high]) { return true }
-            visit(next[pair.low], next[pair.high])
+            let low = position(at: pair.low).next
+            let high = position(at: pair.high).next
+            if !Set(low).isDisjoint(with: high) { return true }
+            visit(low, high)
         }
         return false
     }
 
     private func share(_ one: Int, _ other: Int) -> Bool {
-        let bytes = positions[one].bytes
-        return bytes.subtracting(positions[other].bytes) != bytes
+        let bytes = position(at: one).bytes
+        return bytes.subtracting(position(at: other).bytes) != bytes
     }
 }
 
@@ -154,43 +159,52 @@ extension IETF.RFC.`6570`.Template.Matcher.Pattern {
     func texts(in uri: String.UTF8View) -> [[UInt8]?]? {
         var steps: [(position: Int, previous: Int)] = [(position: 0, previous: 0)]
         steps.reserveCapacity(uri.count + 1)
-        var reached = 0..<1
-        var visited = [Int](repeating: -1, count: positions.count)
+        var reached = steps.indices
 
-        for (offset, byte) in uri.enumerated() {
+        func read(_ step: Int) -> (position: Int, previous: Int) { steps[step] }
+
+        for byte in uri {
             let start = steps.count
             for step in reached {
-                for position in next[steps[step].position]
-                where visited[position] != offset && positions[position].bytes.contains(byte) {
-                    visited[position] = offset
-                    steps.append((position: position, previous: step))
+                for next in position(at: read(step).position).next
+                where position(at: next).bytes.contains(byte) {
+                    steps.append((position: next, previous: step))
                 }
             }
-            reached = start..<steps.count
+            reached = steps.indices.dropFirst(start)
             if reached.isEmpty { return nil }
         }
 
-        guard var step = reached.first(where: { final.contains(steps[$0].position) }) else { return nil }
+        guard var step = reached.first(where: { final.contains(read($0).position) }) else { return nil }
         var path: [Int] = []
         while step != 0 {
-            path.append(steps[step].position)
-            step = steps[step].previous
+            let (position, previous) = read(step)
+            path.append(position)
+            step = previous
         }
 
         var texts = [[UInt8]?](repeating: nil, count: variables.count)
-        for (position, byte) in zip(path.reversed(), uri) {
-            switch positions[position].role {
+        for (index, byte) in zip(path.reversed(), uri) {
+            switch position(at: index).role {
             case .text:
                 break
 
             case .opening(let range):
-                for variable in range where texts[variable] == nil { texts[variable] = [] }
+                for variable in range { extend(&texts, variable, by: EmptyCollection()) }
 
             case .value(let variable):
-                if texts[variable] == nil { texts[variable] = [] }
-                texts[variable]?.append(byte)
+                extend(&texts, variable, by: CollectionOfOne(byte))
             }
         }
         return texts
+    }
+
+    private func extend(_ texts: inout [[UInt8]?], _ variable: Int, by bytes: some Swift.Collection<UInt8>) {
+        Self.append(bytes, to: &texts[variable])
+    }
+
+    private static func append(_ bytes: some Swift.Collection<UInt8>, to text: inout [UInt8]?) {
+        if text == nil { text = [] }
+        text?.append(contentsOf: bytes)
     }
 }

@@ -25,6 +25,16 @@ struct `IETF.RFC.6570.Variable Tests` {
     }
 
     @Test
+    func `a dictionary's hash depends on its keys and on its values`() {
+        let one: IETF.RFC.`6570`.Variable = ["a": "1"]
+        let otherKey: IETF.RFC.`6570`.Variable = ["b": "1"]
+        let otherValue: IETF.RFC.`6570`.Variable = ["a": "2"]
+
+        #expect(one.hashValue != otherKey.hashValue)
+        #expect(one.hashValue != otherValue.hashValue)
+    }
+
+    @Test
     func `values of different kinds are never equal`() {
         let string: IETF.RFC.`6570`.Variable = "a"
         let list: IETF.RFC.`6570`.Variable = ["a"]

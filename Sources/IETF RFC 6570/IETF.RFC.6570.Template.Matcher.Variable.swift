@@ -21,23 +21,28 @@ extension IETF.RFC.`6570`.Template.Matcher.Variable {
     private static func decodeReserved(_ text: [UInt8]) -> [UInt8] {
         var result: [UInt8] = []
         result.reserveCapacity(text.count)
-        var index = 0
-        while index < text.count {
-            guard text[index] == UInt8(ascii: "%") else {
-                result.append(text[index])
-                index += 1
+        var rest = text[...]
+        while let byte = rest.first {
+            guard byte == UInt8(ascii: "%") else {
+                result.append(byte)
+                rest = rest.dropFirst()
                 continue
             }
-            let scalar = encodedScalar(text[index...])
-            result.append(contentsOf: scalar ?? Array(text[index..<(index + 3)]))
-            index += 3 * (scalar?.count ?? 1)
+            if let scalar = encodedScalar(rest) {
+                result.append(contentsOf: scalar)
+                rest = rest.dropFirst(3 * scalar.count)
+            } else {
+                result.append(contentsOf: rest.prefix(3))
+                rest = rest.dropFirst(3)
+            }
         }
         return result
     }
 
     private static func encodedScalar(_ text: ArraySlice<UInt8>) -> [UInt8]? {
-        let lead = IETF.RFC.`3986`.percentDecode(text.prefix(3))[0]
-        guard !IETF.RFC.`3986`.ByteSet.unreserved.union(.reserved).contains(lead) else { return nil }
+        guard let lead = IETF.RFC.`3986`.percentDecode(text.prefix(3)).first,
+            !IETF.RFC.`3986`.ByteSet.unreserved.union(.reserved).contains(lead)
+        else { return nil }
 
         if lead == UInt8(ascii: "%") {
             let following = text.dropFirst(3).prefix(2)

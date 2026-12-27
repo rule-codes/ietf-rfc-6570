@@ -1,3 +1,4 @@
+import ASCII
 import IETF_RFC_3986
 import IETF_RFC_3987
 import Index
@@ -22,101 +23,93 @@ extension IETF.RFC.`6570`.Template {
         _ template: String,
         _ visit: (Segment) throws(Failure) -> Void
     ) throws(Failure) {
-        let bytes = template.utf8
-        var literalStart = bytes.startIndex
-        var index = bytes.startIndex
-
-        func closeLiteral() throws(Failure) {
-            if literalStart < index {
-                try visit(.component(.literal(String(template[literalStart..<index]))))
+        var rest = template.utf8[...]
+        while !rest.isEmpty {
+            let literal = rest
+            var invalid: IETF.RFC.`6570`.Error? = nil
+            do throws(IETF.RFC.`6570`.Error) {
+                try dropLiteral(from: &rest, of: template)
+            } catch {
+                invalid = error
             }
-        }
-
-        while index < bytes.endIndex {
-            if bytes[index] == UInt8(ascii: "{") {
-                try closeLiteral()
-                guard let closing = bytes[index...].firstIndex(of: UInt8(ascii: "}")) else {
-                    let error = failure(.unclosedExpression, at: index, in: bytes)
-                    try visit(.unexpanded(template[index...], error))
-                    return
-                }
-                let end = bytes.index(after: closing)
-                let segment: Segment
-                do throws(IETF.RFC.`6570`.Error) {
-                    let inner = bytes.index(after: index)..<closing
-                    segment = .component(.expression(try parseExpression(bytes, in: inner)))
-                } catch {
-                    segment = .unexpanded(template[index..<end], error)
-                }
-                try visit(segment)
-                index = end
-                literalStart = end
-            } else {
-                do throws(IETF.RFC.`6570`.Error) {
-                    index = try literalEnd(of: template, at: index)
-                } catch {
-                    try closeLiteral()
-                    try visit(.unexpanded(template[index...], error))
-                    return
-                }
+            let text = literal.dropLast(rest.count)
+            if !text.isEmpty {
+                try visit(.component(.literal(String(Substring(text)))))
             }
+            if let invalid {
+                try visit(.unexpanded(Substring(rest), invalid))
+                return
+            }
+
+            let expression = rest
+            guard !expression.isEmpty else { return }
+            let closing = expression.drop { $0 != UInt8(ascii: "}") }
+            guard !closing.isEmpty else {
+                let error = failure(.unclosedExpression, at: expression, of: template)
+                try visit(.unexpanded(Substring(expression), error))
+                return
+            }
+            rest = closing.dropFirst()
+
+            let segment: Segment
+            do throws(IETF.RFC.`6570`.Error) {
+                segment = .component(.expression(try parseExpression(expression.dropFirst(), of: template)))
+            } catch {
+                segment = .unexpanded(Substring(expression.dropLast(rest.count)), error)
+            }
+            try visit(segment)
         }
-
-        try closeLiteral()
-    }
-
-    private static func scalar(of template: String, at index: String.Index) -> Unicode.Scalar {
-        template.unicodeScalars[index]
     }
 
     private static func failure(
         _ reason: IETF.RFC.`6570`.Error.Reason,
-        at index: String.Index,
-        in bytes: String.UTF8View
+        at rest: Substring.UTF8View,
+        of template: String
     ) -> IETF.RFC.`6570`.Error {
-        let offset = bytes.distance(from: bytes.startIndex, to: index)
-        return IETF.RFC.`6570`.Error(reason, at: Index<UInt8>(Ordinal(UInt(offset))))
+        let read = template.utf8.dropLast(rest.count)
+        return IETF.RFC.`6570`.Error(reason, at: Index<UInt8>(Ordinal(UInt(read.count))))
     }
 
-    private static func literalEnd(
-        of template: String,
-        at index: String.Index
-    ) throws(IETF.RFC.`6570`.Error) -> String.Index {
-        let bytes = template.utf8
-        let byte = bytes[index]
-        if byte == UInt8(ascii: "%") {
-            guard let end = percentEncodedEnd(bytes, at: index, before: bytes.endIndex) else {
-                throw failure(.percentEncoding, at: index, in: bytes)
+    private static func dropLiteral(
+        from rest: inout Substring.UTF8View,
+        of template: String
+    ) throws(IETF.RFC.`6570`.Error) {
+        while true {
+            rest = rest.drop(while: isLiteral)
+            guard let byte = rest.first, byte != UInt8(ascii: "{") else { return }
+            if byte == UInt8(ascii: "%") {
+                try dropTriplet(from: &rest, of: template)
+                continue
             }
-            return end
+            guard let scalar = firstScalar(of: rest),
+                IETF.RFC.`3987`.Grammar.isUCSChar(scalar) || IETF.RFC.`3987`.Grammar.isIPrivate(scalar)
+            else {
+                throw failure(.literalCharacter, at: rest, of: template)
+            }
+            rest = rest.dropFirst().drop { $0 & 0xC0 == 0x80 }
         }
+    }
+
+    private static func firstScalar(of text: Substring.UTF8View) -> Unicode.Scalar? {
+        Substring(text).unicodeScalars.first
+    }
+
+    private static func isLiteral(_ byte: UInt8) -> Bool {
         switch byte {
-        case 0x21, 0x23, 0x24, 0x26...0x3B, 0x3D, 0x3F...0x5B, 0x5D, 0x5F, 0x61...0x7A, 0x7E:
-            return bytes.index(after: index)
-
-        case 0x80...:
-            let scalar = scalar(of: template, at: index)
-            guard IETF.RFC.`3987`.Grammar.isUCSChar(scalar) || IETF.RFC.`3987`.Grammar.isIPrivate(scalar) else {
-                throw failure(.literalCharacter, at: index, in: bytes)
-            }
-            return bytes.index(index, offsetBy: UTF8.width(scalar))
-
-        default:
-            throw failure(.literalCharacter, at: index, in: bytes)
+        case 0x21, 0x23, 0x24, 0x26...0x3B, 0x3D, 0x3F...0x5B, 0x5D, 0x5F, 0x61...0x7A, 0x7E: true
+        default: false
         }
     }
 
-    private static func percentEncodedEnd(
-        _ bytes: String.UTF8View,
-        at index: String.Index,
-        before end: String.Index
-    ) -> String.Index? {
-        var position = bytes.index(after: index)
-        for _ in 0..<2 {
-            guard position < end, IETF.RFC.`3986`.Grammar.isHexDigit(bytes[position]) else { return nil }
-            position = bytes.index(after: position)
+    private static func dropTriplet(
+        from rest: inout Substring.UTF8View,
+        of template: String
+    ) throws(IETF.RFC.`6570`.Error) {
+        let digits = rest.dropFirst().prefix(2)
+        guard digits.count == 2, digits.allSatisfy(IETF.RFC.`3986`.Grammar.isHexDigit) else {
+            throw failure(.percentEncoding, at: rest, of: template)
         }
-        return position
+        rest = rest.dropFirst(3)
     }
 
     private static func isDigit(_ byte: UInt8) -> Bool {
@@ -124,20 +117,19 @@ extension IETF.RFC.`6570`.Template {
     }
 
     private static func parseExpression(
-        _ bytes: String.UTF8View,
-        in range: Range<String.Index>
+        _ text: Substring.UTF8View,
+        of template: String
     ) throws(IETF.RFC.`6570`.Error) -> Expression {
-        var index = range.lowerBound
+        var rest = text
         var op = IETF.RFC.`6570`.Operator.simple
 
-        if index < range.upperBound {
-            let first = bytes[index]
+        if let first = rest.first, !isVariableCharacter(first) {
             if let found = IETF.RFC.`6570`.Operator(rawValue: String(Character(Unicode.Scalar(first)))) {
                 op = found
-                index = bytes.index(after: index)
+                rest = rest.dropFirst()
             } else {
                 switch first {
-                case UInt8(ascii: "="), UInt8(ascii: ","), UInt8(ascii: "!"), UInt8(ascii: "@"), UInt8(ascii: "|"): throw failure(.reservedOperator, at: index, in: bytes)
+                case UInt8(ascii: "="), UInt8(ascii: ","), UInt8(ascii: "!"), UInt8(ascii: "@"), UInt8(ascii: "|"): throw failure(.reservedOperator, at: rest, of: template)
                 default: break
                 }
             }
@@ -145,91 +137,82 @@ extension IETF.RFC.`6570`.Template {
 
         var varspecs: [VarSpec] = []
         while true {
-            varspecs.append(try parseVarSpec(bytes, from: &index, before: range.upperBound))
-            guard index < range.upperBound else { return Expression(op: op, varspecs: varspecs) }
-            index = bytes.index(after: index)
+            varspecs.append(try parseVarSpec(from: &rest, of: template))
+            guard rest.first == UInt8(ascii: ",") else { return Expression(op: op, varspecs: varspecs) }
+            rest = rest.dropFirst()
         }
     }
 
     private static func parseVarSpec(
-        _ bytes: String.UTF8View,
-        from index: inout String.Index,
-        before end: String.Index
+        from rest: inout Substring.UTF8View,
+        of template: String
     ) throws(IETF.RFC.`6570`.Error) -> VarSpec {
-        let start = index
-        guard index < end, bytes[index] != UInt8(ascii: ","), bytes[index] != UInt8(ascii: ":"), bytes[index] != UInt8(ascii: "*") else {
-            throw failure(.missingVariableName, at: index, in: bytes)
-        }
-        if bytes[index] == UInt8(ascii: ".") {
-            throw failure(.variableNameDot, at: index, in: bytes)
-        }
+        let text = rest
+        switch rest.first {
+        case UInt8(ascii: "}"), UInt8(ascii: ","), UInt8(ascii: ":"), UInt8(ascii: "*"):
+            throw failure(.missingVariableName, at: rest, of: template)
 
-        while index < end {
-            if bytes[index] == UInt8(ascii: ".") {
-                let following = bytes.index(after: index)
-                guard following < end, try variableCharacterEnd(bytes, at: following, before: end) != nil
-                else {
-                    throw failure(.variableNameDot, at: index, in: bytes)
-                }
-                index = following
+        case UInt8(ascii: "."):
+            throw failure(.variableNameDot, at: rest, of: template)
+
+        default:
+            try dropVariableCharacters(from: &rest, of: template)
+        }
+        while rest.first == UInt8(ascii: ".") {
+            let dot = rest
+            rest = rest.dropFirst()
+            let following = rest.count
+            try dropVariableCharacters(from: &rest, of: template)
+            guard rest.count != following else {
+                throw failure(.variableNameDot, at: dot, of: template)
             }
-            guard let next = try variableCharacterEnd(bytes, at: index, before: end) else { break }
-            index = next
         }
-
-        let name = String(Substring(bytes[start..<index]))
+        let name = String(Substring(text.dropLast(rest.count)))
 
         var modifier: IETF.RFC.`6570`.Modifier? = nil
-        if index < end, bytes[index] == UInt8(ascii: "*") {
+        if rest.first == UInt8(ascii: "*") {
             modifier = .explode
-            index = bytes.index(after: index)
-        } else if index < end, bytes[index] == UInt8(ascii: ":") {
-            index = bytes.index(after: index)
-            modifier = .prefix(try parsePrefixLength(bytes, from: &index, before: end))
+            rest = rest.dropFirst()
+        } else if rest.first == UInt8(ascii: ":") {
+            rest = rest.dropFirst()
+            modifier = .prefix(try parsePrefixLength(from: &rest, of: template))
         }
 
-        guard index == end || bytes[index] == UInt8(ascii: ",") else {
+        guard rest.first == UInt8(ascii: "}") || rest.first == UInt8(ascii: ",") else {
             let reason: IETF.RFC.`6570`.Error.Reason =
                 modifier == nil ? .variableNameCharacter : .afterModifier
-            throw failure(reason, at: index, in: bytes)
+            throw failure(reason, at: rest, of: template)
         }
 
         return VarSpec(name: name, modifier: modifier)
     }
 
-    private static func variableCharacterEnd(
-        _ bytes: String.UTF8View,
-        at index: String.Index,
-        before end: String.Index
-    ) throws(IETF.RFC.`6570`.Error) -> String.Index? {
-        let byte = bytes[index]
-        if byte == UInt8(ascii: "%") {
-            guard let next = percentEncodedEnd(bytes, at: index, before: end) else {
-                throw failure(.percentEncoding, at: index, in: bytes)
-            }
-            return next
+    private static func dropVariableCharacters(
+        from rest: inout Substring.UTF8View,
+        of template: String
+    ) throws(IETF.RFC.`6570`.Error) {
+        rest = rest.drop(while: isVariableCharacter)
+        while rest.first == UInt8(ascii: "%") {
+            try dropTriplet(from: &rest, of: template)
+            rest = rest.drop(while: isVariableCharacter)
         }
-        let isCharacter =
-            byte < 0x80
-            && (Character(Unicode.Scalar(byte)).ascii.isAlphanumeric || byte == UInt8(ascii: "_"))
-        return isCharacter ? bytes.index(after: index) : nil
+    }
+
+    private static func isVariableCharacter(_ byte: UInt8) -> Bool {
+        ASCII.Classification.isAlphanumeric(byte) || byte == UInt8(ascii: "_")
     }
 
     private static func parsePrefixLength(
-        _ bytes: String.UTF8View,
-        from index: inout String.Index,
-        before end: String.Index
+        from rest: inout Substring.UTF8View,
+        of template: String
     ) throws(IETF.RFC.`6570`.Error) -> Int {
-        guard index < end, isDigit(bytes[index]), bytes[index] != UInt8(ascii: "0") else {
-            throw failure(.prefixLength, at: index, in: bytes)
+        let digits = rest.prefix(4).prefix(while: isDigit)
+        guard digits.first != UInt8(ascii: "0"), let length = Int(Substring(digits)) else {
+            throw failure(.prefixLength, at: rest, of: template)
         }
-        var length = 0
-        var digits = 0
-        while index < end, isDigit(bytes[index]) {
-            guard digits < 4 else { throw failure(.prefixLength, at: index, in: bytes) }
-            length = length * 10 + Int(bytes[index] - UInt8(ascii: "0"))
-            digits += 1
-            index = bytes.index(after: index)
+        rest = rest.dropFirst(digits.count)
+        if let next = rest.first, isDigit(next) {
+            throw failure(.prefixLength, at: rest, of: template)
         }
         return length
     }

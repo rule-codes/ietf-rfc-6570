@@ -1,0 +1,30 @@
+[
+  {
+    "place": "Sources/IETF RFC 6570/IETF.RFC.6570.Template.Matcher.Pattern.swift position index",
+    "digest": "2ef71707ece48457-992d86642e9cd257",
+    "claim": "safe",
+    "reason": "Every index handed over is 0, for the position that the stored value positions starts with, or a result of position(_:_:), which returns the count before it appends. Fragment, next and the steps of texts(in:) hold no other numbers, and no code removes a position.",
+    "writer": 9667
+  },
+  {
+    "place": "Sources/IETF RFC 6570/IETF.RFC.6570.Template.Matcher.Pattern.swift link index",
+    "digest": "ab2be4f87a55b7ce-b099f23235b7a15f",
+    "claim": "safe",
+    "reason": "The first list of every call holds only 0, for the position that the stored value positions starts with, or results of position(_:_:), which returns the count before it appends. No code removes a position.",
+    "writer": 9667
+  },
+  {
+    "place": "Sources/IETF RFC 6570/IETF.RFC.6570.Template.Matcher.Pattern.swift texts index",
+    "digest": "9b33e313586ec1f7-f15ebef8c457f14a",
+    "claim": "safe",
+    "reason": "A step is 0, a member of steps.indices, or the previous of a stored step, which was itself such a member. steps starts with one element, is only appended to, and nothing removes a step.",
+    "writer": 9667
+  },
+  {
+    "place": "Sources/IETF RFC 6570/IETF.RFC.6570.Template.Matcher.Pattern.swift extend index",
+    "digest": "7c66f8de5425b78a-b0c4acce48bba37a",
+    "claim": "safe",
+    "reason": "texts(in:) makes texts with variables.count elements. A role holds only members of variables.indices, or the count of variables read by named(_:) before it appends one; no code removes a variable.",
+    "writer": 9667
+  }
+]
