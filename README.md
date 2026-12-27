@@ -18,10 +18,6 @@ Module `Either` here has the same name as the one of pointfreeco/swift-prelude; 
 
 `.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
 
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
-
 Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
 
 `.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
