@@ -1,5 +1,6 @@
 import IETF_RFC_3986
 import IETF_RFC_6570
+import Random
 import Testing
 
 @Suite
@@ -52,18 +53,6 @@ struct `IETF.RFC.6570.Template.Matcher Tests` {
     }
 }
 
-struct Seeded: RandomNumberGenerator {
-    var state: UInt64
-
-    mutating func next() -> UInt64 {
-        state &+= 0x9E37_79B9_7F4A_7C15
-        var mixed = state
-        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
-        return mixed ^ (mixed >> 31)
-    }
-}
-
 extension `IETF.RFC.6570.Template.Matcher Tests` {
 
     @Test(arguments: accepted)
@@ -81,7 +70,7 @@ extension `IETF.RFC.6570.Template.Matcher Tests` {
     @Test(arguments: accepted)
     func `what expansion wrote from random values reads back as those values`(text: String) throws {
         let alphabet = "aF09-._~%:/?#[]@!$&'()*+,;= \"<>{}|\\\u{0}\u{7F}\u{E9}e\u{301}\u{65E5}\u{1F389}".map(String.init)
-        var generator = Seeded(state: 6570)
+        var generator = Random.Splitmix64(seed: 6570)
         let template = try Template(text)
         let matcher = try Template.Matcher(template)
         let names = Self.names(in: text)

@@ -38,6 +38,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-3987", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
     ],
     targets: [
         .target(
@@ -75,6 +76,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "Random", package: "random"),
             ]
         ),
     ],
