@@ -45,7 +45,7 @@ extension `AdditionalCompliance Tests`.`Additional RFC 6570 Compliance Tests`.Un
         #expect(result.value == "test")
     }
 
-    @Test
+    @Test(.tags(.`rule variable-list`, .`rule varspec`, .`section 2.4`, .`rule modifier-level4`, .`rule prefix`, .`rule explode`))
     func `Cannot combine prefix and explode modifiers`() {
 
         #expect(throws: IETF.RFC.`6570`.Error.self) {
@@ -61,14 +61,14 @@ extension `AdditionalCompliance Tests`.`Additional RFC 6570 Compliance Tests`.Un
         #expect(result.value == "#:/?#[]@!$&'()*+,;=")
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.1`))
     func `Multiple uses of same variable`() throws {
         let template = try IETF.RFC.`6570`.Template("{var}{var}{var}")
         let result = template.expand(variables: ["var": "test"])
         #expect(result.value == "testtesttest")
     }
 
-    @Test
+    @Test(.tags(.`rule variable-list`, .`rule varspec`, .`section 3.2`))
     func `Multiple variables in one expression`() throws {
         let template = try IETF.RFC.`6570`.Template("{?a,b,c}")
         let result = template.expand(variables: [
@@ -79,7 +79,7 @@ extension `AdditionalCompliance Tests`.`Additional RFC 6570 Compliance Tests`.Un
         #expect(result.value == "?a=1&b=2&c=3")
     }
 
-    @Test
+    @Test(.tags(.`section 3.1`))
     func `Literal text between expressions`() throws {
         let template = try IETF.RFC.`6570`.Template("http://example.com{/path}{?query}")
         let result = template.expand(variables: [

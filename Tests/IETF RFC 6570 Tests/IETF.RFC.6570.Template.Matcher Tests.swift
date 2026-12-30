@@ -183,7 +183,7 @@ extension `IETF.RFC.6570.Template.Matcher Tests` {
         #expect(try Self.read("{#x}", "#%F0%9F%8E%89%E6%97") == ["x": "\u{1F389}%E6%97"])
     }
 
-    @Test
+    @Test(.tags(.`section 3.1`))
     func `a literal is written in the percent-encoding that a URI allows`() throws {
         let template = try Template("/caf\u{E9}/%C3%A9/{x}")
         #expect(template.expand(["x": "1"]).value == "/caf%C3%A9/%C3%A9/1")

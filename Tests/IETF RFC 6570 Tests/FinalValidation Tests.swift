@@ -65,7 +65,7 @@ extension `FinalValidation Tests`.`Final Edge Case Validation`.Unit {
         #expect(result.value == "single")
     }
 
-    @Test
+    @Test(.tags(.`section 2.4.2`))
     func `Dictionary with single pair`() throws {
         let template = try IETF.RFC.`6570`.Template("{?keys*}")
         let result = template.expand(variables: [

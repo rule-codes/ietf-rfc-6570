@@ -41,7 +41,7 @@ extension `EdgeCase Tests`.`RFC 6570 Edge Cases and Compliance Tests`.Unit {
         #expect(resultReserved.value == "hello%20world")
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.1`))
     func `Unreserved characters pass through unencoded`() throws {
         let template = try IETF.RFC.`6570`.Template("{var}")
         let unreserved = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
@@ -96,56 +96,56 @@ extension `EdgeCase Tests`.`RFC 6570 Edge Cases and Compliance Tests`.Unit {
         #expect(result.value == "short")
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.1`))
     func `Empty string is defined per RFC 6570`() throws {
         let template = try IETF.RFC.`6570`.Template("{?var}")
         let result = template.expand(variables: ["var": ""])
         #expect(result.value == "?var=")
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.1`))
     func `Empty list is undefined`() throws {
         let template = try IETF.RFC.`6570`.Template("{?list}")
         let result = template.expand(variables: ["list": .list([])])
         #expect(result.value.isEmpty)
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.1`))
     func `Empty dictionary is undefined`() throws {
         let template = try IETF.RFC.`6570`.Template("{?dict}")
         let result = template.expand(variables: ["dict": .dictionary([:])])
         #expect(result.value.isEmpty)
     }
 
-    @Test
+    @Test(.tags(.`section 3.2.1`))
     func `Missing variable is undefined`() throws {
         let template = try IETF.RFC.`6570`.Template("{?var}")
         let result = template.expand(variables: [:])
         #expect(result.value.isEmpty)
     }
 
-    @Test
+    @Test(.tags(.`section 2`, .`rule URI-Template`))
     func `Unclosed brace throws error`() {
         #expect(throws: IETF.RFC.`6570`.Error.self) {
             try IETF.RFC.`6570`.Template("{var")
         }
     }
 
-    @Test
+    @Test(.tags(.`section 2`, .`rule URI-Template`))
     func `Unexpected closing brace throws error`() {
         #expect(throws: IETF.RFC.`6570`.Error.self) {
             try IETF.RFC.`6570`.Template("test}")
         }
     }
 
-    @Test
+    @Test(.tags(.`section 2.2`, .`rule expression`, .`rule operator`, .`rule op-level2`, .`rule op-level3`, .`rule op-reserve`))
     func `Empty expression throws error`() {
         #expect(throws: IETF.RFC.`6570`.Error.self) {
             try IETF.RFC.`6570`.Template("{}")
         }
     }
 
-    @Test(arguments: ["{=var}", "{,var}", "{!var}", "{@var}", "{|var}"])
+    @Test(.tags(.`section 2.2`, .`rule expression`, .`rule operator`, .`rule op-level2`, .`rule op-level3`, .`rule op-reserve`), arguments: ["{=var}", "{,var}", "{!var}", "{@var}", "{|var}"])
     func `An operator reserved for extensions is refused`(template: String) {
         #expect(throws: IETF.RFC.`6570`.Error.self) {
             try IETF.RFC.`6570`.Template(template)
@@ -268,7 +268,7 @@ extension `EdgeCase Tests`.`RFC 6570 Edge Cases and Compliance Tests`.Unit {
         #expect(result.value == "?var=a%26b")
     }
 
-    @Test
+    @Test(.tags(.`section 3.2`))
     func `Multiple expressions with different operators`() throws {
         let template = try IETF.RFC.`6570`.Template("{/path}{?query}{#fragment}")
         let result = template.expand(variables: [
@@ -279,7 +279,7 @@ extension `EdgeCase Tests`.`RFC 6570 Edge Cases and Compliance Tests`.Unit {
         #expect(result.value == "/search?query=test#section")
     }
 
-    @Test
+    @Test(.tags(.`section 2`, .`rule URI-Template`))
     func `Adjacent expressions`() throws {
         let template = try IETF.RFC.`6570`.Template("{var1}{var2}")
         let result = template.expand(variables: [
