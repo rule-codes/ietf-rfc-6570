@@ -2,7 +2,7 @@ public import Index
 
 extension IETF.RFC.`6570` {
 
-    public struct Error: Swift::Error, Hashable, Sendable {
+    public struct Error: Swift::Error, Hashable {
 
         public let reason: Reason
 

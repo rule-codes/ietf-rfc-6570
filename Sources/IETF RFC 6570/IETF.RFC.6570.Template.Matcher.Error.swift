@@ -1,6 +1,6 @@
 extension IETF.RFC.`6570`.Template.Matcher {
 
-    public enum Error: Swift::Error, Hashable, Sendable, CustomStringConvertible {
+    public enum Error: Swift::Error, Hashable, CustomStringConvertible {
 
         case modifier(variable: String)
 
