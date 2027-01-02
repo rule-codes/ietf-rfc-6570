@@ -8,6 +8,8 @@ Class: standard.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
+Besides its own tests, this package is covered by the public test data of uritemplate-test.
+
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-6570", branch: "main")`
@@ -61,3 +63,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - Section 1.6: advice that code cannot carry out. It asks the one who gives a value to normalise it before expansion; that a prefix counts code points is section 2.4.1.
 - Section 4: advice that code cannot carry out. It warns those who write templates and choose values, and names no check for the expansion.
 - Appendix A: advice that code cannot carry out. It holds hints for an implementation and says itself that it is not normative.
+
+## Notice
+
+The notices of third-party material are in [NOTICE.md](NOTICE.md).
